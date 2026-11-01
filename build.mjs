@@ -13,7 +13,7 @@ body = body.replace(scriptMatch[0], '<script src="app.js"></script>');
 
 // Stamp each cover URL with a hash of the file, so a browser that cached an older
 // response (or a 404 from before the file existed) fetches the current image.
-body = body.replace(/src="(covers\/[^"?]+)"/g, (match, path) => {
+body = body.replace(/src="((?:covers|images)\/[^"?]+)"/g, (match, path) => {
   if (!existsSync(path)) return match;
   const hash = createHash('md5').update(readFileSync(path)).digest('hex').slice(0, 8);
   return `src="${path}?v=${hash}"`;
@@ -37,4 +37,5 @@ ${body.trim()}
 `);
 cpSync('favicon.svg', 'dist/favicon.svg');
 if (existsSync('covers')) cpSync('covers', 'dist/covers', { recursive: true });
+if (existsSync('images')) cpSync('images', 'dist/images', { recursive: true });
 console.log('Built dist/');

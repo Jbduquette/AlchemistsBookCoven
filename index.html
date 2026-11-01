@@ -188,6 +188,26 @@
   .step-latin { font-family: var(--caps); font-size: var(--t-sm); letter-spacing: 0.08em; color: var(--verdigris); }
   .step h3 { font-size: var(--t-lg); }
   .step p { color: var(--vellum-dim); max-width: 34ch; }
+  /* Photos are toned toward the candlelit palette so a bright one doesn't jump out of the dark page. */
+  .step-img {
+    display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 12px;
+    border: 1px solid var(--line-strong); filter: saturate(0.8) sepia(0.12) brightness(0.86);
+  }
+  /* The first column has less padding than the others, so a shared height keeps the three numerals in line. */
+  @media (min-width: 901px) { .step-img { aspect-ratio: auto; height: clamp(150px, 15vw, 210px); } }
+  .step-img.is-bright { filter: saturate(0.75) sepia(0.15) brightness(0.74); }
+  .study-band { position: relative; height: clamp(220px, 34vw, 460px); overflow: hidden; border-bottom: 1px solid var(--line); background: var(--night); }
+  .study-band img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.85) brightness(0.8); }
+  /* The photo fades into the night at both edges, so it reads as a window rather than a slab. */
+  .study-band::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(var(--night), transparent 22%, transparent 70%, var(--night)),
+      radial-gradient(ellipse 80% 90% at 50% 55%, transparent 55%, rgba(21,15,25,0.7));
+  }
+  .photo-credit { margin-top: 14px; font-size: 0.75rem; color: var(--vellum-dim); }
+  .photo-credit a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+  .photo-credit a:hover { color: var(--gold-hi); }
 
   /* Book covers (real image over a typographic fallback) */
   .cover {
@@ -213,7 +233,8 @@
   /* Now reading */
   .readalong { background: var(--night-2); }
   .read-grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(40px, 7vw, 96px); align-items: center; }
-  .read-cover { max-width: 300px; transform: rotate(-2.5deg); transition: transform .6s var(--ease); }
+  /* An explicit width: on a phone the grid sizes this column to its content, and the cover sizes itself to the column, so it collapsed to nothing. */
+  .read-cover { width: 100%; max-width: 300px; transform: rotate(-2.5deg); transition: transform .6s var(--ease); }
   .read-cover:hover { transform: rotate(0deg) translateY(-4px); }
   .read-copy h2 { font-size: var(--t-2xl); margin: 16px 0 6px; }
   .read-copy .by { color: var(--vellum-dim); font-size: var(--t-lg); font-family: var(--display); font-style: italic; margin-bottom: 18px; }
@@ -230,7 +251,7 @@
   .formats a:hover { background: var(--gold); color: var(--night); }
 
   /* Reading calendar */
-  .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; }
+  .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; }
   .pick { display: grid; gap: 12px; align-content: start; }
   .pick-month { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .pick-month strong { font-family: var(--caps); font-weight: 400; font-size: var(--t-md); letter-spacing: 0.06em; color: var(--gold); }
@@ -362,7 +383,10 @@
   /* A different real constellation hangs in each section, drawn from actual star positions */
   .constellation { position: absolute; top: 4%; right: max(2%, calc(50% - 640px)); width: calc(min(400px, 40vw) * var(--fit, 1)); transition: opacity 1.2s var(--ease); will-change: translate; }
   .constellation.is-left { right: auto; left: max(2%, calc(50% - 640px)); }
-  .constellation svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .constellation { display: flex; flex-direction: column; align-items: flex-end; }
+  .constellation.is-left { align-items: flex-start; }
+  /* The name may be wider than a narrow figure; as a flex item it overflows toward the page instead of off the screen edge. */
+  .constellation svg { align-self: stretch; width: 100%; height: auto; display: block; overflow: visible; }
   .constellation .c-lines { stroke: rgba(239,227,200,0.32); stroke-width: 0.35; fill: none; }
   .constellation .c-core { fill: #FFF4D6; fill-opacity: 0.85; }
   .constellation .c-star { transform-box: fill-box; transform-origin: center; }
@@ -377,6 +401,8 @@
     .constellation { width: calc(min(250px, 62vw) * var(--fit, 1)); top: 3%; right: 4%; }
     .constellation.is-left { left: 4%; }
     .constellation-name { margin-top: 6px; }
+    /* Just the name on a phone, so it fits beside its figure. */
+    .c-note { display: none; }
   }
   /* A small gold star marks each divide between sections */
   .section::after {
@@ -406,14 +432,22 @@
     .draw [data-d] { stroke-dashoffset: 0; }
   }
 
-  /* ---------- Tablet ---------- */
-  @media (max-width: 1000px) {
+  /* Seven months fit across from 1200px, with each month name above its status to suit the narrower columns.
+     Below that the calendar becomes a row you swipe through. */
+  @media (min-width: 1200px) {
+    .pick-month { flex-direction: column; align-items: flex-start; gap: 2px; }
+  }
+  @media (max-width: 1199px) {
     .shelf {
-      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(170px, 28%);
+      grid-auto-columns: minmax(170px, 28%); gap: 24px;
       overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 16px;
       scrollbar-color: var(--line-strong) transparent;
     }
     .pick { scroll-snap-align: start; }
+  }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1000px) {
     .listen-grid { grid-template-columns: minmax(0, 1fr); }
     .platform { grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 18px 20px; }
   }
@@ -426,6 +460,7 @@
     .step-num { position: absolute; left: 0; top: -4px; font-size: 2.75rem; width: 48px; text-align: center; }
     .step:not(:last-child)::after { content: ''; position: absolute; left: 24px; top: 56px; bottom: 12px; width: 1px; background: var(--line-strong); }
     .step p { max-width: 52ch; }
+    .step-img { order: 5; margin: 8px 0 0; max-width: 360px; }
     .read-cover { max-width: 240px; }
     .portrait { max-width: 340px; }
     .review-cta { grid-template-columns: minmax(0, 1fr); }
@@ -568,18 +603,21 @@
       </div>
       <ol class="steps">
         <li class="step">
+          <img class="step-img" src="images/step-books.webp" alt="Tea lights glowing around a small stack of old books" width="720" height="540" loading="lazy" decoding="async">
           <span class="step-num" aria-hidden="true">I</span>
           <span class="step-latin">Solve</span>
           <h3>We pick the book</h3>
           <p>Each month's read goes up on this page ahead of time, with links to every format, so you can pick it up and read along.</p>
         </li>
         <li class="step">
+          <img class="step-img is-bright" src="images/step-microphone.webp" alt="A vintage microphone in soft purple light" width="720" height="540" loading="lazy" decoding="async">
           <span class="step-num" aria-hidden="true">II</span>
           <span class="step-latin">Coagula</span>
           <h3>We argue about it</h3>
           <p>No syllabus, no homework. Just whether the book actually worked, and which character needs to be stopped.</p>
         </li>
         <li class="step">
+          <img class="step-img" src="images/step-bottle.webp" alt="An old apothecary bottle labelled poison, with an iron key behind it" width="720" height="540" loading="lazy" decoding="async">
           <span class="step-num" aria-hidden="true">III</span>
           <span class="step-latin">Distillatio</span>
           <h3>We drink something strange</h3>
@@ -589,27 +627,31 @@
     </div>
   </section>
 
+  <div class="study-band" aria-hidden="true">
+    <img src="images/study.webp" alt="" width="1600" height="800" loading="lazy" decoding="async">
+  </div>
+
   <section class="section readalong" id="reading" aria-labelledby="read-title">
     <div class="wrap read-grid">
       <div class="cover-wrap read-cover">
-        <div class="cover" style="--cloth: var(--cloth-a)">
-          <div class="cover-fallback" aria-hidden="true"><span class="cf-title">The Midnight Library</span><span class="cf-author">Matt Haig</span></div>
-          <img src="covers/the-midnight-library.jpg" alt="Cover of The Midnight Library by Matt Haig" width="400" height="600" decoding="async">
+        <div class="cover" style="--cloth: var(--cloth-b)">
+          <div class="cover-fallback" aria-hidden="true"><span class="cf-title">Sunrise on the Reaping</span><span class="cf-author">Suzanne Collins</span></div>
+          <img src="covers/sunrise-on-the-reaping.jpg" alt="Cover of Sunrise on the Reaping by Suzanne Collins" width="400" height="600" decoding="async">
         </div>
       </div>
       <div class="read-copy">
-        <p class="label">Reading now · Up next for Episode III</p>
-        <h2 id="read-title"><cite>The Midnight Library</cite></h2>
-        <p class="by">by Matt Haig</p>
-        <p class="tags"><span>Literary fiction</span><span>Magical realism</span><span>Second chances</span></p>
-        <p class="blurb">Between life and death there is a library, and every book on its shelves is a life Nora Seed could have lived. Given the chance to undo her regrets, she starts trying those lives on, one at a time, to find the one worth staying in.</p>
-        <p class="note">This is October's read and the book for Episode III. Pick it up and read along before it drops.</p>
+        <p class="label">Reading now · November's pick</p>
+        <h2 id="read-title"><cite>Sunrise on the Reaping</cite></h2>
+        <p class="by">by Suzanne Collins</p>
+        <p class="tags"><span>Dystopian</span><span>Young adult</span><span>Hunger Games prequel</span></p>
+        <p class="blurb">On the morning of his sixteenth birthday, Haymitch Abernathy's name is drawn for the 50th Hunger Games, a Quarter Quell that sends twice as many tributes into the arena. Twenty-four years before Katniss, this is how District 12's most famous mentor survived his own Games.</p>
+        <p class="note">This is November's read. Pick it up and read along with the coven.</p>
         <p class="formats-label">Get your copy</p>
         <div class="formats">
-          <a href="https://link.amazon/B03DGJ1WV" target="_blank" rel="noopener">Paperback</a>
-          <a href="https://link.amazon/B0aiOFUKw" target="_blank" rel="noopener">Hardback</a>
-          <a href="https://link.amazon/B0aJSH3QM" target="_blank" rel="noopener">Kindle</a>
-          <a href="https://link.amazon/B06JbAVYr" target="_blank" rel="noopener">Audible</a>
+          <a href="https://link.amazon/B0glIYjE1" target="_blank" rel="noopener">Paperback</a>
+          <a href="https://link.amazon/B0aDS4RUP" target="_blank" rel="noopener">Hardback</a>
+          <a href="https://link.amazon/B04WPm5Y3" target="_blank" rel="noopener">Kindle</a>
+          <a href="https://link.amazon/B0g30uFgV" target="_blank" rel="noopener">Audible</a>
         </div>
       </div>
     </div>
@@ -680,8 +722,8 @@
             <a href="https://link.amazon/B069cOlmu" target="_blank" rel="noopener">Audible</a>
           </p>
         </li>
-        <li class="pick is-now">
-          <p class="pick-month"><strong>October</strong><span class="status now">Reading now</span></p>
+        <li class="pick is-past">
+          <p class="pick-month"><strong>October</strong><span class="status">Past pick</span></p>
           <div class="cover-wrap"><div class="cover" style="--cloth: var(--cloth-a)">
             <div class="cover-fallback" aria-hidden="true"><span class="cf-title">The Midnight Library</span><span class="cf-author">Matt Haig</span></div>
             <img src="covers/the-midnight-library.jpg" alt="Cover of The Midnight Library by Matt Haig" width="400" height="600" loading="lazy" decoding="async">
@@ -695,8 +737,8 @@
             <a href="https://link.amazon/B06JbAVYr" target="_blank" rel="noopener">Audible</a>
           </p>
         </li>
-        <li class="pick">
-          <p class="pick-month"><strong>November</strong><span class="status">Coming up</span></p>
+        <li class="pick is-now">
+          <p class="pick-month"><strong>November</strong><span class="status now">Reading now</span></p>
           <div class="cover-wrap"><div class="cover" style="--cloth: var(--cloth-b)">
             <div class="cover-fallback" aria-hidden="true"><span class="cf-title">Sunrise on the Reaping</span><span class="cf-author">Suzanne Collins</span></div>
             <img src="covers/sunrise-on-the-reaping.jpg" alt="Cover of Sunrise on the Reaping by Suzanne Collins" width="400" height="600" loading="lazy" decoding="async">
@@ -708,6 +750,13 @@
             <a href="https://link.amazon/B04WPm5Y3" target="_blank" rel="noopener">Kindle</a>
             <a href="https://link.amazon/B0g30uFgV" target="_blank" rel="noopener">Audible</a>
           </p>
+        </li>
+        <li class="pick">
+          <p class="pick-month"><strong>December</strong><span class="status">Coming up</span></p>
+          <div class="cover-wrap"><div class="cover" style="--cloth: var(--cloth-a)">
+            <div class="cover-fallback" aria-hidden="true"><span class="cf-title">The Last Wish</span><span class="cf-author">Andrzej Sapkowski</span></div>
+          </div></div>
+          <div><h3>The Last Wish</h3><p class="author">Andrzej Sapkowski</p></div>
         </li>
       </ol>
     </div>
@@ -753,8 +802,8 @@
             <p class="ep-book"><cite>The Midnight Library</cite> by Matt Haig</p>
           </div>
           <div class="ep-side">
-            <span class="ep-soon">Reading now</span>
-            <a class="btn btn-line" href="#reading">Read along</a>
+            <span class="ep-soon">Coming soon</span>
+            <a class="btn btn-line" href="#calendar">Read along</a>
           </div>
         </li>
       </ol>
@@ -845,6 +894,11 @@
       <span>Hosted by Lili Duquette</span>
       <span>Site by <a href="https://tarheelwebstudio.com" target="_blank" rel="noopener">Tar Heel Web Studio LLC</a></span>
     </div>
+    <p class="photo-credit">Photos by
+      <a href="https://unsplash.com/photos/dVesONnn5AY" target="_blank" rel="noopener">Jametlene Reskp</a>,
+      <a href="https://unsplash.com/photos/Wdu05JKy_Os" target="_blank" rel="noopener">Little Annabell</a>,
+      <a href="https://unsplash.com/photos/OKLqGsCT8qs" target="_blank" rel="noopener">Matt Botsford</a> and
+      <a href="https://unsplash.com/photos/lC_g6PNhses" target="_blank" rel="noopener">Alexandr Popadin</a> on Unsplash.</p>
   </div>
 </footer>
 
@@ -1129,7 +1183,7 @@
       chart.className = 'constellation' + (calm || !window.IntersectionObserver ? '' : ' pending');
       // A smaller figure where the section text runs up the right-hand side.
       chart.style.setProperty('--fit', (drawn.fit * (c.scale || 1)).toFixed(3));
-      chart.innerHTML = drawn.svg + '<span class="constellation-name">' + c.name + ' · ' + c.note + '</span>';
+      chart.innerHTML = drawn.svg + '<span class="constellation-name">' + c.name + '<span class="c-note"> · ' + c.note + '</span></span>';
       atmos.appendChild(chart);
       charts.push({ sec: sec, chart: chart });
     }
@@ -1468,7 +1522,7 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
     // The shelf reveals as one piece: below 1000px it scrolls sideways, and books off to the side never
     // count as on screen, so revealing them one by one left them invisible until swiped to.
-    ['.section-head', '.steps > li', '.read-grid > *', '.shelf', '.ep-list > li', '.host-grid > *', '.listen-grid > a', '.review-cta', '.footer-top'].forEach(function (sel) {
+    ['.section-head', '.steps > li', '.study-band', '.read-grid > *', '.shelf', '.ep-list > li', '.host-grid > *', '.listen-grid > a', '.review-cta', '.footer-top'].forEach(function (sel) {
       document.querySelectorAll(sel).forEach(function (el) {
         var index = Array.prototype.indexOf.call(el.parentNode.children, el);
         el._revealDelay = Math.min(index, 4) * 110;
