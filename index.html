@@ -151,7 +151,9 @@
   .latest h2 { font-size: 1.625rem; margin-top: 4px; }
   .latest-book { font-size: var(--t-sm); color: var(--vellum-dim); padding-block: 14px; border-block: 1px solid var(--line); margin-bottom: 14px; }
   .latest-book cite { color: var(--vellum); }
-  .latest .tags { margin-bottom: 20px; }
+  .latest .tags { margin-bottom: 16px; }
+  /* Episodes run a month behind the reading, so the card says so right where the two can be compared. */
+  .latest-note { font-size: var(--t-xs); line-height: 1.5; color: var(--vellum-dim); padding-left: 12px; border-left: 1px solid var(--gold); margin-bottom: 18px; }
 
   .player-slot { min-height: 48px; }
   /* color-scheme matches the player page's (normal). A mismatch with the site's dark scheme makes Chrome paint a white backdrop under the player. */
@@ -592,6 +594,7 @@
         </div>
         <p class="latest-book">Covering <cite>The Midnight Library</cite> by Matt Haig</p>
         <p class="tags"><span>Literary fiction</span><span>Discussion</span><span>Explicit</span></p>
+        <p class="latest-note">Each episode covers the previous month's read, so this month's book gets its episode next month.</p>
         <div class="player-slot" id="player-slot">
           <button class="play-facade" type="button" id="load-player">
             <span class="disc" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5l9.5 5.5L3 12.5z" fill="currentColor"/></svg></span>
@@ -658,7 +661,7 @@
         <p class="by">by Andrzej Sapkowski</p>
         <p class="tags"><span>Fantasy</span><span>Short stories</span><span>The Witcher</span></p>
         <p class="blurb">Geralt of Rivia is a witcher, a mutated monster hunter for hire in a world that fears him almost as much as the monsters. Recovering in a temple of the goddess Melitele, he looks back on the jobs that made his name, from a princess cursed into a beast to a djinn and the wish that ties him to the sorceress Yennefer.</p>
-        <p class="note">This is December's read. Pick it up and read along with the coven.</p>
+        <p class="note">This is December's read. Read along now; its episode comes out next month.</p>
         <p class="formats-label">Get your copy</p>
         <div class="formats">
           <a href="https://link.amazon/B0cH7NToj" target="_blank" rel="noopener">Paperback</a>
@@ -799,7 +802,7 @@
       <div class="section-head">
         <p class="label">The archive</p>
         <h2 id="episodes-title">Episodes</h2>
-        <p>A new episode drops once a month. Each one comes with its own reading. Pick it up before you press play, or don't, we won't check.</p>
+        <p>A new episode drops once a month and covers the previous month's read, so there's a whole month to finish the book first. Pick it up before you press play, or don't, we won't check.</p>
       </div>
       <ol class="ep-list">
         <li class="ep">
