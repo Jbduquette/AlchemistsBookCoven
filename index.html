@@ -242,7 +242,8 @@
   .read-copy .blurb { max-width: 56ch; margin-bottom: 14px; }
   .read-copy .note { color: var(--vellum-dim); max-width: 56ch; margin-bottom: 32px; }
   .formats-label { font-family: var(--caps); font-size: var(--t-sm); letter-spacing: 0.06em; color: var(--vellum-dim); margin-bottom: 12px; }
-  .formats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line-strong); border: 1px solid var(--line-strong); max-width: 560px; }
+  /* One column per edition the book has, so a missing format leaves no empty box. */
+  .formats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; background: var(--line-strong); border: 1px solid var(--line-strong); max-width: 560px; }
   .formats a {
     background: var(--night-2); text-decoration: none; min-height: 52px;
     display: grid; place-items: center; font-size: var(--t-sm); font-weight: 500;
@@ -252,6 +253,10 @@
 
   /* Reading calendar */
   .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; }
+  /* When the shelf scrolls, its edge fades on whichever side has more months hidden (set by the script). */
+  .shelf { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent); }
+  .shelf.more-left { --fade-l: 56px; }
+  .shelf.more-right { --fade-r: 56px; }
   .pick { display: grid; gap: 12px; align-content: start; }
   .pick-month { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .pick-month strong { font-family: var(--caps); font-weight: 400; font-size: var(--t-md); letter-spacing: 0.06em; color: var(--gold); }
@@ -436,6 +441,13 @@
      Below that the calendar becomes a row you swipe through. */
   @media (min-width: 1200px) {
     .pick-month { flex-direction: column; align-items: flex-start; gap: 2px; }
+    /* Eight or more months would make the columns too narrow, so about six show at once and the next one peeks in. */
+    .shelf:has(> li:nth-child(8)) {
+      grid-auto-columns: calc((100% - 6 * 18px) / 6.35);
+      overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 16px;
+      scrollbar-color: var(--line-strong) transparent;
+    }
+    .shelf:has(> li:nth-child(8)) .pick { scroll-snap-align: start; }
   }
   @media (max-width: 1199px) {
     .shelf {
@@ -508,7 +520,8 @@
 
     .read-grid { justify-items: start; gap: 36px; }
     .read-cover { max-width: 200px; transform: rotate(-2deg); }
-    .formats { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; width: 100%; }
+    .formats { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; width: 100%; }
+    .formats a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
     .shelf { grid-auto-columns: 62%; gap: 18px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
 
@@ -559,7 +572,7 @@
         <div class="hero-actions">
           <a class="btn btn-gold" href="#latest">
             <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9.5 5.5L3 12.5z" fill="currentColor"/></svg>
-            Hear Episode II
+            Hear Episode III
           </a>
           <a class="btn btn-line" href="#reading">See this month's read</a>
         </div>
@@ -571,19 +584,19 @@
           <span>Latest episode</span>
         </div>
         <div class="latest-head">
-          <div class="latest-seal draw" data-sigil="2" aria-hidden="true"></div>
+          <div class="latest-seal draw" data-sigil="3" aria-hidden="true"></div>
           <div>
-            <p class="no">No. II</p>
-            <h2 id="latest-title">Do Not Disturb… Please</h2>
+            <p class="no">No. III</p>
+            <h2 id="latest-title">What If I’d Swiped Right?</h2>
           </div>
         </div>
-        <p class="latest-book">Covering <cite>Do Not Disturb</cite> by Freida McFadden</p>
-        <p class="tags"><span>Psychological thriller</span><span>Discussion</span><span>Explicit</span></p>
+        <p class="latest-book">Covering <cite>The Midnight Library</cite> by Matt Haig</p>
+        <p class="tags"><span>Literary fiction</span><span>Discussion</span><span>Explicit</span></p>
         <div class="player-slot" id="player-slot">
           <button class="play-facade" type="button" id="load-player">
             <span class="disc" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5l9.5 5.5L3 12.5z" fill="currentColor"/></svg></span>
-            <span class="pf-text"><strong>Play Episode II here</strong><span>Loads the RSS.com player</span></span>
-            <span class="pf-len"><time datetime="PT43M54S">43:54</time></span>
+            <span class="pf-text"><strong>Play Episode III here</strong><span>Loads the RSS.com player</span></span>
+            <span class="pf-len"><time datetime="PT1H18M47S">1:18:47</time></span>
           </button>
         </div>
         <p class="listen-links">Or open it in
@@ -634,24 +647,23 @@
   <section class="section readalong" id="reading" aria-labelledby="read-title">
     <div class="wrap read-grid">
       <div class="cover-wrap read-cover">
-        <div class="cover" style="--cloth: var(--cloth-b)">
-          <div class="cover-fallback" aria-hidden="true"><span class="cf-title">Sunrise on the Reaping</span><span class="cf-author">Suzanne Collins</span></div>
-          <img src="covers/sunrise-on-the-reaping.jpg" alt="Cover of Sunrise on the Reaping by Suzanne Collins" width="400" height="600" decoding="async">
+        <div class="cover" style="--cloth: var(--cloth-a)">
+          <div class="cover-fallback" aria-hidden="true"><span class="cf-title">The Last Wish</span><span class="cf-author">Andrzej Sapkowski</span></div>
+          <img src="covers/the-last-wish.jpg" alt="Cover of The Last Wish by Andrzej Sapkowski" width="400" height="600" decoding="async">
         </div>
       </div>
       <div class="read-copy">
-        <p class="label">Reading now · November's pick</p>
-        <h2 id="read-title"><cite>Sunrise on the Reaping</cite></h2>
-        <p class="by">by Suzanne Collins</p>
-        <p class="tags"><span>Dystopian</span><span>Young adult</span><span>Hunger Games prequel</span></p>
-        <p class="blurb">On the morning of his sixteenth birthday, Haymitch Abernathy's name is drawn for the 50th Hunger Games, a Quarter Quell that sends twice as many tributes into the arena. Twenty-four years before Katniss, this is how District 12's most famous mentor survived his own Games.</p>
-        <p class="note">This is November's read. Pick it up and read along with the coven.</p>
+        <p class="label">Reading now · December's pick</p>
+        <h2 id="read-title"><cite>The Last Wish</cite></h2>
+        <p class="by">by Andrzej Sapkowski</p>
+        <p class="tags"><span>Fantasy</span><span>Short stories</span><span>The Witcher</span></p>
+        <p class="blurb">Geralt of Rivia is a witcher, a mutated monster hunter for hire in a world that fears him almost as much as the monsters. Recovering in a temple of the goddess Melitele, he looks back on the jobs that made his name, from a princess cursed into a beast to a djinn and the wish that ties him to the sorceress Yennefer.</p>
+        <p class="note">This is December's read. Pick it up and read along with the coven.</p>
         <p class="formats-label">Get your copy</p>
         <div class="formats">
-          <a href="https://link.amazon/B0glIYjE1" target="_blank" rel="noopener">Paperback</a>
-          <a href="https://link.amazon/B0aDS4RUP" target="_blank" rel="noopener">Hardback</a>
-          <a href="https://link.amazon/B04WPm5Y3" target="_blank" rel="noopener">Kindle</a>
-          <a href="https://link.amazon/B0g30uFgV" target="_blank" rel="noopener">Audible</a>
+          <a href="https://link.amazon/B0cH7NToj" target="_blank" rel="noopener">Paperback</a>
+          <a href="https://link.amazon/B014oIBA9" target="_blank" rel="noopener">Hardback</a>
+          <a href="https://link.amazon/B07CMKgGN" target="_blank" rel="noopener">Audible</a>
         </div>
       </div>
     </div>
@@ -663,7 +675,7 @@
         <p class="label">The reading calendar</p>
         <h2 id="calendar-title">Every month's pick, in whatever format you like.</h2>
       </div>
-      <ol class="shelf">
+      <ol class="shelf" tabindex="0" aria-label="Reading calendar, every month's pick">
         <li class="pick is-past">
           <p class="pick-month"><strong>June</strong><span class="status">Past pick</span></p>
           <div class="cover-wrap"><div class="cover" style="--cloth: var(--cloth-b)">
@@ -714,7 +726,7 @@
             <img src="covers/do-not-disturb.jpg" alt="Cover of Do Not Disturb by Freida McFadden" width="400" height="600" loading="lazy" decoding="async">
           </div></div>
           <div><h3>Do Not Disturb</h3><p class="author">Freida McFadden</p></div>
-          <a class="ep-note" href="#latest">Discussed in Episode II</a>
+          <a class="ep-note" href="#episodes">Discussed in Episode II</a>
           <p class="pick-formats">
             <a href="https://link.amazon/B03qC0iXC" target="_blank" rel="noopener">Paperback</a>
             <a href="https://link.amazon/B0dhADQ9J" target="_blank" rel="noopener">Hardback</a>
@@ -729,7 +741,7 @@
             <img src="covers/the-midnight-library.jpg" alt="Cover of The Midnight Library by Matt Haig" width="400" height="600" loading="lazy" decoding="async">
           </div></div>
           <div><h3>The Midnight Library</h3><p class="author">Matt Haig</p></div>
-          <a class="ep-note" href="#episodes">For Episode III</a>
+          <a class="ep-note" href="#latest">Discussed in Episode III</a>
           <p class="pick-formats">
             <a href="https://link.amazon/B03DGJ1WV" target="_blank" rel="noopener">Paperback</a>
             <a href="https://link.amazon/B0aiOFUKw" target="_blank" rel="noopener">Hardback</a>
@@ -737,8 +749,8 @@
             <a href="https://link.amazon/B06JbAVYr" target="_blank" rel="noopener">Audible</a>
           </p>
         </li>
-        <li class="pick is-now">
-          <p class="pick-month"><strong>November</strong><span class="status now">Reading now</span></p>
+        <li class="pick is-past">
+          <p class="pick-month"><strong>November</strong><span class="status">Past pick</span></p>
           <div class="cover-wrap"><div class="cover" style="--cloth: var(--cloth-b)">
             <div class="cover-fallback" aria-hidden="true"><span class="cf-title">Sunrise on the Reaping</span><span class="cf-author">Suzanne Collins</span></div>
             <img src="covers/sunrise-on-the-reaping.jpg" alt="Cover of Sunrise on the Reaping by Suzanne Collins" width="400" height="600" loading="lazy" decoding="async">
@@ -751,12 +763,32 @@
             <a href="https://link.amazon/B0g30uFgV" target="_blank" rel="noopener">Audible</a>
           </p>
         </li>
-        <li class="pick">
-          <p class="pick-month"><strong>December</strong><span class="status">Coming up</span></p>
+        <li class="pick is-now">
+          <p class="pick-month"><strong>December</strong><span class="status now">Reading now</span></p>
           <div class="cover-wrap"><div class="cover" style="--cloth: var(--cloth-a)">
             <div class="cover-fallback" aria-hidden="true"><span class="cf-title">The Last Wish</span><span class="cf-author">Andrzej Sapkowski</span></div>
+            <img src="covers/the-last-wish.jpg" alt="Cover of The Last Wish by Andrzej Sapkowski" width="400" height="600" loading="lazy" decoding="async">
           </div></div>
           <div><h3>The Last Wish</h3><p class="author">Andrzej Sapkowski</p></div>
+          <p class="pick-formats">
+            <a href="https://link.amazon/B0cH7NToj" target="_blank" rel="noopener">Paperback</a>
+            <a href="https://link.amazon/B014oIBA9" target="_blank" rel="noopener">Hardback</a>
+            <a href="https://link.amazon/B07CMKgGN" target="_blank" rel="noopener">Audible</a>
+          </p>
+        </li>
+        <li class="pick">
+          <p class="pick-month"><strong>January</strong><span class="status">Coming up</span></p>
+          <div class="cover-wrap"><div class="cover" style="--cloth: var(--cloth-b)">
+            <div class="cover-fallback" aria-hidden="true"><span class="cf-title">Nettle &amp; Bone</span><span class="cf-author">T. Kingfisher</span></div>
+            <img src="covers/nettle-and-bone.jpg" alt="Cover of Nettle &amp; Bone by T. Kingfisher" width="400" height="600" loading="lazy" decoding="async">
+          </div></div>
+          <div><h3>Nettle &amp; Bone</h3><p class="author">T. Kingfisher</p></div>
+          <p class="pick-formats">
+            <a href="https://link.amazon/B0fLKLjcl" target="_blank" rel="noopener">Paperback</a>
+            <a href="https://link.amazon/B04uwGZmY" target="_blank" rel="noopener">Hardback</a>
+            <a href="https://link.amazon/B09tgUTzp" target="_blank" rel="noopener">Kindle</a>
+            <a href="https://link.amazon/B09OO1zyH" target="_blank" rel="noopener">Audible</a>
+          </p>
         </li>
       </ol>
     </div>
@@ -791,19 +823,19 @@
           </div>
           <div class="ep-side">
             <time class="ep-len" datetime="PT43M54S">43:54</time>
-            <a class="btn btn-line" href="#latest" data-play>Listen</a>
+            <a class="btn btn-line" href="https://rss.com/podcasts/alchemist-s-book-coven/3260782" target="_blank" rel="noopener">Listen</a>
           </div>
         </li>
-        <li class="ep is-upcoming">
+        <li class="ep">
           <div class="ep-seal" data-sigil="3" aria-hidden="true"></div>
           <div>
-            <p class="ep-meta"><span class="ep-no">No. III</span><span class="tags"><span>Literary fiction</span></span></p>
-            <h3 class="ep-title">Title to be announced</h3>
+            <p class="ep-meta"><span class="ep-no">No. III</span><span class="tags"><span>Literary fiction</span><span>Explicit</span></span></p>
+            <h3 class="ep-title">What If I’d Swiped Right?</h3>
             <p class="ep-book"><cite>The Midnight Library</cite> by Matt Haig</p>
           </div>
           <div class="ep-side">
-            <span class="ep-soon">Coming soon</span>
-            <a class="btn btn-line" href="#calendar">Read along</a>
+            <time class="ep-len" datetime="PT1H18M47S">1:18:47</time>
+            <a class="btn btn-line" href="#latest" data-play>Listen</a>
           </div>
         </li>
       </ol>
@@ -1005,6 +1037,33 @@
     slot.replaceChildren(frame);
   }
   document.getElementById('load-player').addEventListener('click', loadPlayer);
+
+  /* ---------- Calendar: open on this month's read ---------- */
+  // When the shelf scrolls, start with the current pick in view, showing as many later months as fit after it.
+  // Once someone scrolls it themselves, leave it where they put it.
+  var shelf = document.querySelector('.shelf');
+  var nowPick = shelf && shelf.querySelector('.pick.is-now');
+  var shelfTouched = false;
+  function showNowPick() {
+    if (!nowPick || shelfTouched || shelf.scrollWidth <= shelf.clientWidth + 1) return;
+    var pad = parseFloat(getComputedStyle(shelf).scrollPaddingLeft) || 0;
+    var left = nowPick.getBoundingClientRect().left - shelf.getBoundingClientRect().left + shelf.scrollLeft - pad;
+    shelf.scrollLeft = Math.max(0, Math.min(shelf.scrollWidth - shelf.clientWidth, left));
+  }
+  if (shelf) {
+    ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function (type) {
+      shelf.addEventListener(type, function () { shelfTouched = true; }, { passive: true });
+    });
+    function markEdges() {
+      var max = shelf.scrollWidth - shelf.clientWidth;
+      shelf.classList.toggle('more-left', max > 1 && shelf.scrollLeft > 2);
+      shelf.classList.toggle('more-right', max > 1 && shelf.scrollLeft < max - 2);
+    }
+    shelf.addEventListener('scroll', markEdges, { passive: true });
+    showNowPick();
+    markEdges();
+    window.addEventListener('resize', function () { showNowPick(); markEdges(); });
+  }
   document.querySelectorAll('[data-play]').forEach(function (a) { a.addEventListener('click', loadPlayer); });
 
   /* ---------- Magic: night sky, wand cursor, sparks, drifting motes, reveals ---------- */
